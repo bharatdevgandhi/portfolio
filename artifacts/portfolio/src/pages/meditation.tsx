@@ -223,7 +223,7 @@ export default function Meditation({ initialTime }: { initialTime?: number } = {
                 <ul className="space-y-2">
                   {meditationProgrammes.map((p) => (
                     <li key={p.url}>
-                      <a href={p.url} target="_blank" rel="noreferrer" data-testid={`link-programme-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="inline-flex items-center gap-2 text-primary hover:text-primary/75">
+                      <a href={p.url} data-meditation-resource="programme" target="_blank" rel="noreferrer" data-testid={`link-programme-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="inline-flex items-center gap-2 text-primary hover:text-primary/75">
                         {p.name} <ArrowUpRight className="h-4 w-4" />
                       </a>
                     </li>
@@ -253,7 +253,7 @@ export default function Meditation({ initialTime }: { initialTime?: number } = {
                 same outcomes, or that SKY is better than every alternative. This is
                 not a replacement for medical or mental-health care.
               </p>
-              <a href={researchUrl} target="_blank" rel="noreferrer" data-testid="link-research-jama" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary hover:text-primary/75">
+              <a href={researchUrl} data-meditation-resource="research" target="_blank" rel="noreferrer" data-testid="link-research-jama" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary hover:text-primary/75">
                 Read the study <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>

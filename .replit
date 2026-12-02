@@ -1,4 +1,4 @@
-modules = ["nodejs-24", "python-base-3.13"]
+modules = ["nodejs-24", "python-base-3.13", "postgresql-16"]
 
 [[artifacts]]
 id = "artifacts/api-server"
@@ -12,6 +12,7 @@ id = "artifacts/portfolio"
 
 [deployment]
 publicDir = "artifacts/portfolio/dist/public"
+deploymentTarget = "static"
 
 [workflows]
 runButton = "Project"
@@ -47,3 +48,8 @@ externalPort = 3000
 [[ports]]
 localPort = 24678
 externalPort = 3001
+
+[userenv]
+
+[userenv.development]
+HOME_PREVIEW_SSR = "1"

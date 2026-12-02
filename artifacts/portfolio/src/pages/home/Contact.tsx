@@ -17,6 +17,8 @@ export function Contact() {
           
           <a
             href="mailto:bharatgandhi.sf@gmail.com"
+            data-experiment-action="contact"
+            data-experiment-destination="email"
             className="inline-block bg-background text-foreground font-mono text-sm uppercase tracking-widest px-8 py-4 rounded-none hover:bg-accent hover:text-accent-foreground transition-all duration-300 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)]"
           >
             Get In Touch

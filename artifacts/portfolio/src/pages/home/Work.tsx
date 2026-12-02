@@ -92,11 +92,23 @@ export function Work() {
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
               {isInternal ? (
-                <Link href={item.internalUrl!} className={className}>
+                <Link
+                  href={item.internalUrl!}
+                  className={className}
+                  data-experiment-action="explore"
+                  data-experiment-destination={`work${item.internalUrl}`}
+                >
                   {content}
                 </Link>
               ) : isExternal ? (
-                <a href={item.url} target="_blank" rel="noreferrer" className={className}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={className}
+                  data-experiment-action="explore"
+                  data-experiment-destination={item.url}
+                >
                   {content}
                 </a>
               ) : (

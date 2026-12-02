@@ -5,14 +5,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAnalytics } from "@/hooks/use-analytics";
 import { getSeoPages, socialImage } from "./seo";
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { homeQuery, type HomeVariant } from "./lib/home-variant";
 
 import Home from "./pages/home";
-import CornellStory from "./pages/cornell";
-import AudibleStory from "./pages/audible";
-import RateGainStory from "./pages/rategain";
-import FuboStory from "./pages/fubo";
 import Meditation from "./pages/meditation";
 import NotFound from "./pages/not-found";
+import V2Home from "./v2/V2Home";
+import Detail from "./v2/Detail";
+import { entryById } from "./v2/content";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,14 +24,67 @@ const queryClient = new QueryClient({
   },
 });
 
-function Router({ renderTime }: { renderTime?: number }) {
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+// The document this app was loaded for. Gallery pages are served by the
+// server as static HTML with their own small script; when the app reaches one
+// by client navigation, it hands over with a real page load.
+const initialPath = typeof window === "undefined" ? null : window.location.pathname;
+
+function GalleryHandoff({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    if (window.location.pathname === initialPath) return;
+    const query = window.location.pathname === `${base}/` || window.location.pathname === base ? homeQuery() : "";
+    window.location.replace(window.location.pathname + query + window.location.hash);
+  }, []);
+  return <>{children}</>;
+}
+
+/** Addresses the old detail pages used. The server answers them with 308s; this covers in-app links. */
+const legacy: Record<string, string> = {
+  "/audible": "/work/audible",
+  "/rategain": "/work/rategain",
+  "/cornell": "/work/plaza",
+  "/fubo": "/work/fubo",
+};
+
+function LegacyRedirect({ to }: { to: string }) {
+  useEffect(() => {
+    window.location.replace(`${base}${to}`);
+  }, [to]);
+  return null;
+}
+
+function Router({ renderTime, homeVariant }: { renderTime?: number; homeVariant: HomeVariant }) {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/cornell" component={CornellStory} />
-      <Route path="/audible" component={AudibleStory} />
-      <Route path="/rategain" component={RateGainStory} />
-      <Route path="/fubo" component={FuboStory} />
+      <Route path="/">
+        {homeVariant === "v1" ? (
+          <Home />
+        ) : (
+          <GalleryHandoff>
+            <V2Home />
+          </GalleryHandoff>
+        )}
+      </Route>
+      {/* QA address for the editorial home; the server keeps it out of the index. */}
+      <Route path="/earlier" component={Home} />
+      <Route path="/work/:id">
+        {(params) => {
+          const entry = entryById(params.id);
+          return entry && !entry.page ? (
+            <GalleryHandoff>
+              <Detail entry={entry} />
+            </GalleryHandoff>
+          ) : (
+            <NotFound />
+          );
+        }}
+      </Route>
+      {Object.entries(legacy).map(([from, to]) => (
+        <Route key={from} path={from}>
+          <LegacyRedirect to={to} />
+        </Route>
+      ))}
       <Route path="/meditation"><Meditation initialTime={renderTime} /></Route>
       <Route component={NotFound} />
     </Switch>
@@ -99,16 +153,22 @@ function SeoManager() {
   return null;
 }
 
-function App({ ssrPath, renderTime }: { ssrPath?: string; renderTime?: number } = {}) {
+function Analytics() {
   useAnalytics();
+  return null;
+}
+
+function App({
+  ssrPath,
+  renderTime,
+  homeVariant = "v2",
+}: { ssrPath?: string; renderTime?: number; homeVariant?: HomeVariant } = {}) {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter
-          base={import.meta.env.BASE_URL.replace(/\/$/, "")}
-          ssrPath={ssrPath}
-        >
-          <Router renderTime={renderTime} />
+        <WouterRouter base={base} ssrPath={ssrPath}>
+          <Analytics />
+          <Router renderTime={renderTime} homeVariant={homeVariant} />
           <SeoManager />
         </WouterRouter>
         <Toaster />

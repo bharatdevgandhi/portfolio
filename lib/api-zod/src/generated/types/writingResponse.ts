@@ -5,7 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { WritingArticle } from "./writingArticle";
+import type { WritingArticle } from './writingArticle';
 
 export interface WritingResponse {
   articles: WritingArticle[];

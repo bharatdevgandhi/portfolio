@@ -5,27 +5,47 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import * as zod from "zod";
+import * as zod from 'zod';
+
+
+/**
+ * First-party portfolio server only. Requires same-origin JSON and a signed page ticket; exposure and outcomes also require a matching HttpOnly cookie. No visitor-level report endpoint.
+ * @summary Consent-gated homepage experiment collection
+ */
+export const recordHomepageExperimentBodyTicketMax = 1024;
+
+
+
+export const RecordHomepageExperimentBody = zod.object({
+  "kind": zod.enum(['enroll', 'expose', 'contact', 'resume', 'explore', 'withdraw']),
+  "ticket": zod.string().max(recordHomepageExperimentBodyTicketMax)
+})
+
+export const RecordHomepageExperimentResponse = zod.object({
+  "accepted": zod.boolean()
+})
+
 
 /**
  * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
-  status: zod.string(),
-});
+  "status": zod.string()
+})
+
 
 /**
  * Returns recent Substack articles
  * @summary Get recent writing
  */
 export const GetWritingResponse = zod.object({
-  articles: zod.array(
-    zod.object({
-      title: zod.string(),
-      url: zod.string(),
-      date: zod.string(),
-      excerpt: zod.string().optional(),
-    }),
-  ),
-});
+  "articles": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string(),
+  "date": zod.string(),
+  "excerpt": zod.string().optional()
+}))
+})
+
+

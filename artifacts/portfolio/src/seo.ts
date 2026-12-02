@@ -1,5 +1,6 @@
 import writing from "@/data/writing.json";
 import { getWorkshopStatus, meditationFaqs, upcomingMeditationWorkshops } from "@/data/meditation";
+import { entries, orgs } from "@/v2/content";
 
 export const siteOrigin = "https://www.bharatdevgandhi.com";
 export const personId = `${siteOrigin}/#person`;
@@ -12,6 +13,8 @@ export type SeoPage = {
   description: string;
   canonical: string;
   ogType: "website" | "article";
+  /** Served, but kept out of the index and the sitemap. */
+  noindex?: boolean;
   structuredData: Record<string, unknown>[];
 };
 
@@ -105,23 +108,6 @@ function pageSchema(page: Omit<SeoPage, "structuredData">, mainEntity?: Record<s
   };
 }
 
-function creativeWork(
-  id: string,
-  name: string,
-  description: string,
-  about?: Record<string, unknown>[],
-) {
-  return {
-    "@type": "CreativeWork",
-    "@id": `${siteOrigin}${id}#work`,
-    name,
-    description,
-    url: `${siteOrigin}${id}`,
-    author: { "@id": personId },
-    ...(about ? { about } : {}),
-  };
-}
-
 const writingList = {
   "@type": "ItemList",
   name: "Selected writing by Bharat Gandhi",
@@ -152,38 +138,6 @@ const pageDefinitions: Omit<SeoPage, "structuredData">[] = [
     ogType: "website",
   },
   {
-    path: "/cornell",
-    title: "Cornell Tech Startup — What We Built and Why It Failed",
-    description:
-      "Bharat Gandhi reflects on a startup built during Cornell Tech graduate school, why the business did not work, and lessons on distribution and validation.",
-    canonical: `${siteOrigin}/cornell`,
-    ogType: "article",
-  },
-  {
-    path: "/audible",
-    title: "Audible Originals — Product Case Study by Bharat Gandhi",
-    description:
-      "Bharat Gandhi's Audible/Amazon case study covers listener segmentation, content operations, creator payments, audiobook localization and TV rights.",
-    canonical: `${siteOrigin}/audible`,
-    ogType: "article",
-  },
-  {
-    path: "/rategain",
-    title: "RateGain Travel Pricing — Product Case Study",
-    description:
-      "Bharat Gandhi's RateGain case study covers travel-pricing products, the DataSURE scraping framework and product work from 2018 to 2019.",
-    canonical: `${siteOrigin}/rategain`,
-    ogType: "article",
-  },
-  {
-    path: "/fubo",
-    title: "FuboTV × Cornell Tech — Live TV News Project",
-    description:
-      "A Cornell Tech project by Bharat Gandhi on UX research and product design for a multi-source live TV news experience with FuboTV.",
-    canonical: `${siteOrigin}/fubo`,
-    ogType: "article",
-  },
-  {
     path: "/meditation",
     title: "Meditation & Breathwork with Bharat Gandhi",
     description:
@@ -193,38 +147,42 @@ const pageDefinitions: Omit<SeoPage, "structuredData">[] = [
   },
 ];
 
-const worksByPath: Record<string, Record<string, unknown>> = {
-  "/cornell": creativeWork(
-    "/cornell",
-    "The Cornell Tech Attempt: What We Built and Why It Failed",
-    "A first-person account of building a startup during Cornell Tech graduate school and learning about distribution, commercial validation and product-market fit.",
-    [{ "@type": "Organization", name: "Cornell Tech, Cornell University" }],
-  ),
-  "/audible": creativeWork(
-    "/audible",
-    "Building the Backbone of Audible Originals",
-    "A case study of Bharat Gandhi's product work across Audible Originals content intelligence, monetization and production platforms.",
-    [
-      { "@type": "Organization", name: "Audible" },
-      { "@type": "Organization", name: "Amazon" },
-    ],
-  ),
-  "/rategain": creativeWork(
-    "/rategain",
-    "RateGain Travel Pricing Products and Scraping Infrastructure",
-    "A case study of Bharat Gandhi's travel-pricing product and scraping-infrastructure work at RateGain.",
-    [{ "@type": "Organization", name: "RateGain" }],
-  ),
-  "/fubo": creativeWork(
-    "/fubo",
-    "Reinventing Live TV News — FuboTV × Cornell Tech",
-    "A Cornell Tech project describing UX research and product design for a multi-source live news viewing experience.",
-    [
-      { "@type": "Organization", name: "FuboTV" },
-      { "@type": "Organization", name: "Cornell Tech, Cornell University" },
-    ],
-  ),
-};
+/** Cuts at a word boundary so titles and descriptions fit a search result. */
+function clip(text: string, max: number) {
+  if (text.length <= max) return text;
+  return text.slice(0, text.lastIndexOf(" ", max)).replace(/[,.;:]$/, "");
+}
+
+// One page per gallery card at /work/<id>. The old addresses (/audible,
+// /rategain, /cornell, /fubo) are permanent redirects on the server.
+const cardEntries = entries.filter((entry) => !entry.page);
+
+const workPages: Omit<SeoPage, "structuredData">[] = cardEntries.map((entry) => ({
+  path: `/work/${entry.id}`,
+  title: clip(`${entry.title}: ${entry.role}`, 44) + " | Bharat Gandhi",
+  description: clip(`${entry.intro} ${entry.summary}`, 158),
+  canonical: `${siteOrigin}/work/${entry.id}`,
+  ogType: "article" as const,
+}));
+
+const worksByPath: Record<string, Record<string, unknown>> = Object.fromEntries(
+  cardEntries.map((entry) => {
+    const url = `${siteOrigin}/work/${entry.id}`;
+    return [`/work/${entry.id}`, {
+      "@type": "CreativeWork",
+      "@id": `${url}#work`,
+      name: `${entry.title}: ${entry.role}`,
+      description: entry.summary,
+      url,
+      author: { "@id": personId },
+      keywords: entry.tags.join(", "),
+      ...(entry.startDate ? { temporalCoverage: `${entry.startDate}/${entry.endDate ?? ".."}` } : {}),
+      ...(entry.orgs.length ? {
+        about: entry.orgs.map((id) => ({ "@type": "Organization", name: orgs[id].name, url: orgs[id].url })),
+      } : {}),
+    }];
+  }),
+);
 
 function getMeditationEvents(now: number) {
   return upcomingMeditationWorkshops.filter(
@@ -267,7 +225,7 @@ function getMeditationEvents(now: number) {
 
 export function getSeoPages(now = Date.now()): SeoPage[] {
   const meditationEvents = getMeditationEvents(now);
-  return pageDefinitions.map((page) => {
+  return [...pageDefinitions, ...workPages].map((page) => {
   const mainEntity =
     worksByPath[page.path] ??
     (page.path === "/meditation"
@@ -285,6 +243,15 @@ export function getSeoPages(now = Date.now()): SeoPage[] {
   const pageData = {
     ...pageSchema(page, mainEntity),
     ...(page.path === "/" ? { hasPart: writingList } : {}),
+    ...(worksByPath[page.path] ? {
+      breadcrumb: {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${siteOrigin}/` },
+          { "@type": "ListItem", position: 2, name: page.title.replace(/ \| Bharat Gandhi$/, ""), item: page.canonical },
+        ],
+      },
+    } : {}),
     ...(page.path === "/meditation" ? {
       hasPart: [
         ...meditationEvents.map((event) => ({ "@id": event["@id"] })),

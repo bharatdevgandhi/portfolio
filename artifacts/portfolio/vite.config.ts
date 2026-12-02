@@ -56,6 +56,20 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // The gallery pages (the v2 home and /work/<id>) are not hydrated: they get
+    // their own small entry instead of the app. The manifest tells
+    // scripts/prerender.mjs which files that entry produced.
+    manifest: !process.argv.includes("--ssr"),
+    ...(process.argv.includes("--ssr")
+      ? {}
+      : {
+          rollupOptions: {
+            input: {
+              main: path.resolve(import.meta.dirname, "index.html"),
+              v2: path.resolve(import.meta.dirname, "src/v2/client.ts"),
+            },
+          },
+        }),
   },
   server: {
     port,

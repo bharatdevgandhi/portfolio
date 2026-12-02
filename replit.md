@@ -11,7 +11,7 @@ pnpm workspace monorepo using TypeScript. Personal portfolio website for Bharat 
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
 - **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM (available but not used by portfolio)
+- **Database**: PostgreSQL + Drizzle ORM (homepage experiment, consented pseudonymous measurements only)
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
@@ -46,7 +46,9 @@ artifacts-monorepo/
 - Scroll-triggered Framer Motion animations on all sections
 - Writing section serves a bundled snapshot of Substack and Medium articles; no browser RSS proxy is used.
 - The portfolio build refreshes both feeds directly, preserving each source's last successful articles if a refresh fails. Refresh preview data manually with `pnpm --filter @workspace/portfolio run refresh:writing`; published content updates on republish.
-- `/cornell` route — editorial long-form case study page
+- A/v1 editorial homepage and B/v2 reviewed gallery homepage; shared `/work/*` details.
+- Legacy `/cornell`, `/audible`, `/rategain`, `/fubo` redirect to shared details with campaign parameters preserved.
+- Homepage experiment defaults off for production; owner approval and Autoscale publishing are required to activate it.
 - Mobile responsive, editorial typography
 - Uses wouter for routing, @tanstack/react-query for data fetching
 
@@ -83,7 +85,7 @@ Express 5 API server with routes:
 
 React + Vite portfolio frontend. Key files:
 - `src/pages/home/` — Hero, About, Work, Writing, Projects, Education, Contact sections
-- `src/pages/cornell/` — Long-form startup story page
+- `src/v2/` — Reviewed gallery home, shared details, content, lightweight client and licensed font
 - `src/components/layout/` — Navbar, Footer
 - `src/components/ui/` — AnimatedText, Tag, SectionHeading
 - `src/hooks/use-writing.ts` — exposes the local writing snapshot for pagination
@@ -91,11 +93,11 @@ React + Vite portfolio frontend. Key files:
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 
-OpenAPI 3.1 spec with endpoints for health and writing. Run codegen: `pnpm --filter @workspace/api-spec run codegen`
+OpenAPI 3.1 spec with endpoints for health, writing and the first-party homepage collector. The collector is served by the portfolio Node process at `/__experiment/events`, not the Express `/api` service. Run codegen: `pnpm --filter @workspace/api-spec run codegen`
 
 ### `lib/db` (`@workspace/db`)
 
-Database layer (available but not currently used by portfolio).
+Database layer and additive homepage experiment schema. No runtime/build production DDL; Publishing applies development schema changes.
 
 ### `scripts` (`@workspace/scripts`)
 
@@ -113,7 +115,16 @@ The portfolio publishing configuration runs a **Node production server**, with c
 
 The root `.replit` retains `deployment.publicDir = "artifacts/portfolio/dist/public"` for compatibility with the existing Static publishing form. Do not remove it while that form is active: publishing rejects an empty public directory before starting a build. This field does not force Static hosting; select Autoscale in Publishing to activate the server-hosted configuration.
 
-The build creates browser assets, prerendered validation snapshots, an empty-root client template and an SSR bundle. The production server renders public routes for each request, returns uncached HTML, and serves files from `dist/public`. It binds to `0.0.0.0` on `PORT`. The development workflow still uses Vite. Writing feeds refresh only during builds, with last-successful data preserved on publisher failures.
+The build creates browser assets, prerendered validation snapshots, an empty-root client template and an SSR bundle. The production server renders public routes for each request, returns uncached HTML, and serves files from `dist/public`. It binds to `0.0.0.0` on `PORT`. Writing feeds refresh only during builds, with last-successful data preserved on publisher failures.
+
+### Homepage experiment review
+
+Full baseline, consent, measurement, fixed analysis plan, reporting and rollback instructions: `artifacts/portfolio/docs/homepage-experiment.md`.
+
+- Review A at `/?home=v1`, B at `/?home=v2`; `/earlier` is a noindex editorial preview.
+- The current development setting `HOME_PREVIEW_SSR=1` runs built production-like HTML and real collection in the **test-only** namespace `test:portfolio-home-preview`. Build after frontend edits and restart the managed portfolio workflow. Set this development variable to `0` for the normal Vite/HMR editor.
+- Production entrypoint never enables preview/test mode. Production collection is off unless explicitly enabled with a launch timestamp; 50/50 is only a prepared target, not a live result.
+- `pnpm --filter @workspace/portfolio run report:experiment` reports the production experiment ID from the current database only. Normal workspace DB is development. Test/QA identifiers are excluded.
 
 ### Publishing to bharatdevgandhi.com
 

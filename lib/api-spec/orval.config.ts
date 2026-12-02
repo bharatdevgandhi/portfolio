@@ -26,7 +26,9 @@ export default defineConfig({
       target: "generated",
       client: "react-query",
       mode: "split",
-      baseUrl: "/api",
+      // Most operations use the root /api server. The first-party portfolio
+      // collector declares its own server so generated URLs must honor it.
+      baseUrl: { getBaseUrlFromSpecification: true },
       clean: true,
       prettier: true,
       override: {

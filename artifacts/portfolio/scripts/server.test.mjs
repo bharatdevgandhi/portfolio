@@ -102,7 +102,7 @@ test("production HTTP server removes expired content and schema without a rebuil
   try {
     let result = await request("/meditation");
     assert.equal(result.response.status, 200);
-    assert.equal(result.response.headers.get("cache-control"), "no-store");
+    assert.equal(result.response.headers.get("cache-control"), "private, no-store");
     assert.ok(result.text.includes('data-meditation-action="registration"'));
     assert.ok(result.text.includes("Upcoming · online"));
     assert.ok(graph(result.text).some((item) => item["@type"] === "Event"));
@@ -130,7 +130,7 @@ test("production HTTP server removes expired content and schema without a rebuil
       assert.equal(alias.response.status, 308);
       assert.equal(alias.response.headers.get("location"), "/meditation");
     }
-    for (const route of ["/", "/cornell", "/audible", "/rategain", "/fubo"]) {
+    for (const route of ["/", "/work/plaza", "/work/audible", "/work/rategain", "/work/fubo"]) {
       const page = await request(route);
       assert.equal(page.response.status, 200);
       assert.ok(page.text.includes('<link rel="canonical"'));

@@ -1,7 +1,11 @@
 import { useEffect } from "react";
 import { trackLinkClick } from "@/lib/analytics";
+import { startEngagement } from "@/lib/engagement";
+import { useLocation } from "wouter";
 
 export function useAnalytics(): void {
+  const [path] = useLocation();
+  useEffect(() => startEngagement(path), [path]);
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
       if (event.type === "auxclick" && event.button !== 1) return;

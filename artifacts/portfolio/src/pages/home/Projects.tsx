@@ -12,6 +12,7 @@ const projects = [
     description:
       "Built Plaza during grad school — a consumer app for universal comments across the internet. Tried to invent something new every chance I got. Read the story of what we built and why it didn't work.",
     href: "/cornell",
+    destination: "work/plaza",
     internal: true,
     accent: "primary" as const,
   },
@@ -21,6 +22,7 @@ const projects = [
     description:
       "Architected Rajasthan's biggest student-run cultural festival by footfall. Built an ecosystem of 300 students producing weekly live events.",
     href: "https://www.youtube.com/results?search_query=MUJ+Oneiros+aftermovie",
+    destination: "oneiros-aftermovie",
     internal: false,
     accent: "accent" as const,
     cta: "Watch Aftermovie →",
@@ -31,6 +33,7 @@ const projects = [
     description:
       "Led UX research and product design to reimagine live TV news for cord-cutters. Ran ethnographic studies, identified the \"agency gap,\" and designed a multi-source viewing experience.",
     href: "/fubo",
+    destination: "work/fubo",
     internal: true,
     accent: "primary" as const,
   },
@@ -127,11 +130,23 @@ export function Projects() {
               className="group flex-shrink-0"
             >
               {project.internal ? (
-                <Link href={project.href} className="block h-full">
+                <Link
+                  href={project.href}
+                  className="block h-full"
+                  data-experiment-action="explore"
+                  data-experiment-destination={project.destination}
+                >
                   {cardContent}
                 </Link>
               ) : (
-                <a href={project.href} target="_blank" rel="noreferrer" className="block h-full">
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block h-full"
+                  data-experiment-action="explore"
+                  data-experiment-destination={project.destination}
+                >
                   {cardContent}
                 </a>
               )}

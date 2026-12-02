@@ -4,3 +4,5 @@
 - [GitHub commits](github-commits.md) — “Commit” means updating GitHub, not only saving workspace files or local history.
 - [Canonical host](canonical-host.md) — Keep verified www canonical; apex redirects must retain paths and Instagram parameters and require DNS/TLS first.
 - [Publishing migration](publishing-migration.md) — Keep publicDir until the existing Static publishing form is switched to Autoscale; artifact changes alone do not switch it.
+- [Homepage comparison goal](homepage-experiment-goal.md) — Owner chose combined unique engagement across contact, résumé and work/project exploration, with separate component reporting.
+- [Homepage assignment preference](homepage-assignment.md) — Owner wants automatic A/B assignment without a visitor permission popup, not an opt-in version test.

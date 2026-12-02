@@ -5,6 +5,28 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type HomepageExperimentInputKind = typeof HomepageExperimentInputKind[keyof typeof HomepageExperimentInputKind];
+
+
+export const HomepageExperimentInputKind = {
+  enroll: 'enroll',
+  expose: 'expose',
+  contact: 'contact',
+  resume: 'resume',
+  explore: 'explore',
+  withdraw: 'withdraw',
+} as const;
+
+export interface HomepageExperimentInput {
+  kind: HomepageExperimentInputKind;
+  /** @maxLength 1024 */
+  ticket: string;
+}
+
+export interface HomepageExperimentReceipt {
+  accepted: boolean;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -19,3 +41,4 @@ export interface WritingArticle {
 export interface WritingResponse {
   articles: WritingArticle[];
 }
+
